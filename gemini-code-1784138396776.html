@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Сиқырлы Математика Картасы</title>
+    <style>
+        /* Таза Vanilla CSS стильдері - Ешқандай CDN қажет емес */
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --bg-color: #f0fdf4;
+            --text-color: #1f2937;
+            --white: #ffffff;
+            --success: #22c55e;
+            --danger: #ef4444;
+            --accent: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1000px;
+            background: var(--white);
+            border-radius: 24px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            border: 4px solid #bbf7d0;
+            position: relative;
+        }
+
+        /* Басты тақырып */
+        .header {
+            background: linear-gradient(135deg, #86efac, #22c55e);
+            padding: 20px;
+            text-align: center;
+            color: #064e3b;
+            font-weight: bold;
+            font-size: 24px;
+            border-bottom: 4px solid #bbf7d0;
+            position: relative;
+        }
+
+        /* Ақылды Түлкі (Маскот) */
+        .mascot-box {
+            display: flex;
+            align-items: center;
+            background: #fef08a;
+            border: 3px solid #fef08a;
+            border-radius: 16px;
+            padding: 15px;
+            margin: 20px;
+            position: relative;
+        }
+
+        .mascot-avatar {
+            font-size: 48px;
+            margin-right: 15px;
+            animation: bounce 2s infinite;
+        }
+
+        .mascot-bubble {
+            font-size: 16px;
+            font-weight: 600;
+            color: #854d0e;
+        }
+
+        /* Басты карта */
+        .map-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 20px;
+            padding: 20px;
+            background: #ecfdf5;
+        }
+
+        .yurt-card {
+            background: var(--white);
+            border: 3px solid #cbd5e1;
+            border-radius: 20px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        .yurt-card.active {
+            border-color: var(--success);
+            background: #f0fdf4;
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(34, 197, 94, 0.2);
+        }
+
+        .yurt-card.locked {
+            opacity: 0.6;
+            cursor: not-allowed;
+            background: #f1f5f9;
+        }
+
+        .yurt-icon {
+            font-size: 50px;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .yurt-title {
+            font-weight: bold;
+            font-size: 16px;
+            color: #334155;
+        }
+
+        .yurt-card.active .yurt-title {
+            color: #166534;
+        }
+
+        /* Ойын экраны және Контент */
+        .game-screen {
+            padding: 30px;
+            display: none;
+        }
+
+        .game-screen.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        /* Түймелер */
+        .btn {
+            background-color: var(--primary);
+            color: var(--white);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 15px;
+            display: inline-block;
+        }
+
+        .btn:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-success {
+            background-color: var(--success);
+        }
+
+        .btn-success:hover {
+            background-color: #16a34a;
+        }
+
+        /* Тесттер мен опциялар */
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .option-btn {
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .option-btn:hover {
+            border-color: var(--primary);
+            background: #e0f2fe;
+        }
+
+        .option-btn.correct {
+            background-color: #dcfce7 !important;
+            border-color: var(--success) !important;
+            color: #15803d;
+        }
+
+        .option-btn.wrong {
+            background-color: #fee2e2 !important;
+            border-color: var(--danger) !important;
+            color: #b91c1c;
+            animation: shake 0.5s ease;
+        }
+
+        /* Анимациялар */
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+
+        .shake {
+            animation: shake 0.5s ease;
+        }
+
+        /* Прогресс бар */
+        .progress-container {
+            width: 100%;
+            background: #e2e8f0;
+            border-radius: 10px;
+            height: 15px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--success);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        /* Конфети эффектісі */
+        .confetti-container {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 100;
+            display: none;
+        }
+
+        .confetti-piece {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #ffd700;
+            top: -10px;
+            opacity: 0.8;
+            animation: fall 3s linear infinite;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(600px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* Қосымша визуалдық компоненттер (Бағандап қосу) */
+        .addition-column {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: flex-end;
+            font-size: 32px;
+            font-family: monospace;
+            font-weight: bold;
+            border-bottom: 4px solid #000;
+            padding-bottom: 5px;
+            margin: 20px;
+        }
+
+        .addition-input-row {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+            justify-content: center;
+        }
+
+        .addition-input {
+            width: 60px;
+            height: 60px;
+            font-size: 24px;
+            text-align: center;
+            border: 3px solid #cbd5e1;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+
+        .addition-input:focus {
+            border-color: var(--primary);
+            outline: none;
+        }
+
+        /* Тармақты сызба стилі (Ондық құрау) */
+        .tree-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 20px 0;
+        }
+
+        .tree-branches {
+            display: flex;
+            gap: 40px;
+            position: relative;
+            margin-top: 10px;
+        }
+
+        .tree-branches::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            width: 2px;
+            height: 10px;
+            background: #64748b;
+        }
+
+        .branch {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            border: 2px solid #cbd5e1;
+            padding: 10px;
+            border-radius: 8px;
+            min-width: 50px;
+            background: #f8fafc;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header" id="header-title">⛺ Сиқырлы Математика Картасы</div>
+    
+    <div class="mascot-box" id="mascot">
+        <div class="mascot-avatar">🦊</div>
+        <div class="mascot-bubble" id="mascot-text">Сәлем, жас математик! Бірге саяхатқа шығып, киіз үйлердің құпиясын ашайық! КАРТАДАН 1-ШІ ДЕҢГЕЙДІ ТАҢДА!</div>
+    </div>
+
+    <div class="confetti-container" id="confetti-zone"></div>
+
+    <div id="map-screen" class="game-screen active">
+        <div class="map-grid" id="map-grid">
+            </div>
+    </div>
+
+    <div id="level-screen" class="game-screen">
+        <div id="level-content">
+            </div>
+        <div class="progress-container" id="progress-container" style="display:none;">
+            <div class="progress-bar" id="progress-bar"></div>
+        </div>
+        <div id="level-actions" style="margin-top:20px;">
+            <button class="btn" id="btn-back" onclick="goBackToMap()">◀ Картаға оралу</button>
+            <button class="btn btn-success" id="btn-action" style="display:none;">Келесі қадам ▶</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Платформаның деңгейлері мен оқушының прогресін бақылаушы жүйе
+    let currentUnlockedLevel = 1;
+    let activeLevel = null;
+    let activeStep = 0; // 0: Түсіндіру, 1: Тест/Ойын
+    let currentQuestionIndex = 0;
+    let score = 0;
+
+    const levels = [
+        { id: 1, title: "Сандар әлемі (0-10)", icon: "🛖", unlocked: true },
+        { id: 2, title: "Қосу және азайту негіздері", icon: "🛖", unlocked: false },
+        { id: 3, title: "Сиқырлы баспалдақ", icon: "🛖", unlocked: false },
+        { id: 4, title: "Сандар құрамы", icon: "🛖", unlocked: false },
+        { id: 5, title: "Ондықтар мен бірліктер", icon: "🛖", unlocked: false },
+        { id: 6, title: "Ондықтарды қосу", icon: "🛖", unlocked: false },
+        { id: 7, title: "Баған түрінде қосу", icon: "🛖", unlocked: false },
+        { id: 8, title: "Көбейту әлемі", icon: "🛖", unlocked: false },
+        { id: 9, title: "Бөлу әлемі", icon: "🛖", unlocked: false }
+    ];
+
+    // Ойын кейіпкерінің қазақша сөйлемдері
+    const mascotPhrases = {
+        welcome: "Сәлем, жас математик! Саяхатқа дайынсың ба?",
+        correct: "Керемет, батырым! Сен өте ақылдысың! 🌟",
+        wrong: "Ойланып көр, сенің қолыңнан міндетті түрде келеді! 💪",
+        complete: "Жарайсың! Бұл деңгейді керемет аяқтадың! Келесі деңгей ашылды! 🎉"
+    };
+
+    function updateMascot(text, isCorrect = null) {
+        const mascot = document.getElementById('mascot');
+        const mascotText = document.getElementById('mascot-text');
+        mascotText.innerText = text;
+        
+        if (isCorrect === true) {
+            mascot.style.borderColor = '#22c55e';
+            triggerConfetti();
+        } else if (isCorrect === false) {
+            mascot.style.borderColor = '#ef4444';
+            mascot.classList.add('shake');
+            setTimeout(() => mascot.classList.remove('shake'), 500);
+        } else {
+            mascot.style.borderColor = '#fef08a';
+        }
+    }
+
+    function triggerConfetti() {
+        const zone = document.getElementById('confetti-zone');
+        zone.innerHTML = '';
+        zone.style.display = 'block';
+        for (let i = 0; i < 30; i++) {
+            const piece = document.createElement('div');
+            piece.className = 'confetti-piece';
+            piece.style.left = Math.random() * 100 + '%';
+            piece.style.background = ['#ffd700', '#ff4500', '#00ff00', '#00ffff', '#ff00ff'][Math.floor(Math.random() * 5)];
+            piece.style.animationDelay = Math.random() * 2 + 's';
+            zone.appendChild(piece);
+        }
+        setTimeout(() => { zone.style.display = 'none'; }, 3000);
+    }
+
+    // Картаны салу
+    function renderMap() {
+        const mapGrid = document.getElementById('map-grid');
+        mapGrid.innerHTML = '';
+        levels.forEach((level) => {
+            const card = document.createElement('div');
+            const isUnlocked = level.id <= currentUnlockedLevel;
+            card.className = `yurt-card ${isUnlocked ? 'active' : 'locked'}`;
+            card.innerHTML = `
+                <span class="yurt-icon">${level.icon}</span>
+                <div class="yurt-title">${level.title}</div>
+            `;
+            if (isUnlocked) {
+                card.onclick = () => startLevel(level.id);
+            }
+            mapGrid.appendChild(card);
+        });
+        document.getElementById('header-title').innerText = "⛺ Сиқырлы Математика Картасы";
+        updateMascot("Өзің қалаған киіз үйді басып, сабақты баста!");
+    }
+
+    function goBackToMap() {
+        document.getElementById('map-screen').classList.add('active');
+        document.getElementById('level-screen').classList.remove('active');
+        document.getElementById('progress-container').style.display = 'none';
+        renderMap();
+    }
+
+    // Деңгейді бастау
+    function startLevel(levelId) {
+        activeLevel = levelId;
+        activeStep = 0; // Түсіндіруден бастаймыз
+        currentQuestionIndex = 0;
+        score = 0;
+
+        document.getElementById('map-screen').classList.remove('active');
+        document.getElementById('level-screen').classList.add('active');
+        
+        loadLevelStep();
+    }
+
+    function loadLevelStep() {
+        const content = document.getElementById('level-content');
+        const actionBtn = document.getElementById('btn-action');
+        const progressContainer = document.getElementById('progress-container');
+        progressContainer.style.display = 'none';
+        actionBtn.style.display = 'none';
+
+        if (activeStep === 0) {
+            // Түсіндіру кезеңі
+            showExplanation(content, actionBtn);
+        } else {
+            // Тест немесе Ойын кезеңі
+            progressContainer.style.display = 'block';
+            startLevelTest(content);
+        }
+    }
+
+    // ---------------- ДЕҢГЕЙЛЕР ТҮСІНДІРМЕСІ ----------------
+    function showExplanation(content, actionBtn) {
+        actionBtn.style.display = 'inline-block';
+        actionBtn.innerText = "Сынақтан өту ▶";
+        actionBtn.onclick = () => {
+            activeStep = 1;
+            loadLevelStep();
+        };
+
+        let html = '';
+        switch(activeLevel) {
+            case 1:
+                html = `
+                    <h2>1-деңгей: Сандар әлемі (0-10)</h2>
+                    <p style="margin: 15px 0;">Заттарды санап үйренейік! Сандарды жақсылап есте сақта:</p>
+                    <div style="display:flex; flex-wrap:wrap; gap:15px; justify-content:center; font-size:32px; margin:20px 0;">
+                        <div>1 асық 🎯</div>
+                        <div>2 асық 🎯🎯</div>
+                        <div>3 бауырсақ 🥯🥯🥯</div>
+                        <div>4 кесе 🍵🍵🍵🍵</div>
+                        <div>5 кітап 📚📚📚📚📚</div>
+                    </div>
+                `;
+                updateMascot("Заттардың санын мұқият қарап ал, қазір тест басталады!");
+                break;
+            case 2:
+                html = `
+                    <h2>2-деңгей: Қосу және азайту негіздері</h2>
+                    <p style="margin:15px 0;"><b>Бүтін және бөлік</b>: Бөліктер бірігіп, Бүтінді құрайды.</p>
+                    <div style="font-size:40px; text-align:center; margin:20px 0;">🍎 + 🍎🍎 = 🍎🍎🍎</div>
+                    <p><b>Санды 0-ге қосу және азайту:</b> Кез келген санға 0-ді қоссаң немесе азайтсаң, сан өзгермейді!</p>
+                `;
+                updateMascot("Қосу және азайту — бұл өте қызықты сиқыр!");
+                break;
+            case 3:
+                html = `
+                    <h2>3-деңгей: Сиқырлы баспалдақ</h2>
+                    <p>Баспалдақпен жоғары қарай секіреміз! Әр қадам алға жүру — бұл санға қосу.</p>
+                    <div style="display:flex; flex-direction:column-reverse; gap:5px; width:200px; margin:20px auto;">
+                        <div style="background:#bfdbfe; padding:5px; text-align:center; border-radius:5px;">3-баспалдақ 🪜</div>
+                        <div style="background:#93c5fd; padding:5px; text-align:center; border-radius:5px;">2-баспалдақ 🪜</div>
+                        <div style="background:#60a5fa; padding:5px; text-align:center; border-radius:5px;">1-баспалдақ 🪜</div>
+                    </div>
+                `;
+                updateMascot("Баспалдақпен секіріп, сандарды қосып үйрен!");
+                break;
+            case 4:
+                html = `
+                    <h2>4-деңгей: Сандар құрамы (Ондық құрау)</h2>
+                    <p>Бірінші қосылғышты 10-ға жеткізу үшін екінші қосылғышты тармақтарға бөлеміз!</p>
+                    <div class="tree-container">
+                        <div style="font-size:24px; font-weight:bold;">5 + 9 = ?</div>
+                        <div style="margin-top:10px;">9-ды тармақтаймыз:</div>
+                        <div class="tree-branches">
+                            <div class="branch"><div>5</div></div>
+                            <div class="branch"><div>4</div></div>
+                        </div>
+                        <p style="margin-top:15px;">5 + 5 = 10, сосын 10 + 4 = 14!</p>
+                    </div>
+                `;
+                updateMascot("Бұл әдіс үлкен сандарды тез қосуға көмектеседі!");
+                break;
+            case 5:
+                html = `
+                    <h2>5-деңгей: Ондықтар мен бірліктер</h2>
+                    <p><b>10 Бірлік = 1 Ондық</b></p>
+                    <p>Егер 10 ондық жиналса, ол <b>1 Жүздік</b> болады!</p>
+                    <div style="display:flex; justify-content:center; gap:20px; margin:20px 0;">
+                        <div style="border:2px solid #ccc; padding:10px; background:#f0fdf4;">🟢🟢🟢🟢... (10 бірлік)</div>
+                        <div style="border:2px solid #ccc; padding:10px; background:#dbeafe;">🟩 (1 Ондық бағаны)</div>
+                    </div>
+                `;
+                updateMascot("Ондықтарды түсінсек, жүзге дейін оңай санаймыз!");
+                break;
+            case 6:
+                html = `
+                    <h2>6-деңгей: Ондықтарды қосу</h2>
+                    <p>Дөңгелек ондықтарды қосу өте оңай! Мысалы:</p>
+                    <div style="font-size:24px; font-weight:bold; text-align:center; margin:20px 0;">
+                        1 ондық + 2 ондық = 3 ондық <br>
+                        10 + 20 = 30
+                    </div>
+                `;
+                break;
+            case 7:
+                html = `
+                    <h2>7-деңгей: Баған түрінде қосу</h2>
+                    <p>Ондағаннан аттап қосу кезінде "ойдағы 1" көрші бағанға (ондықтарға) көшеді!</p>
+                    <div style="text-align:center; margin:20px 0;">
+                        <div class="addition-column">
+                          <span style="font-size:14px; color:var(--primary);">¹ (ойдағы 1)</span>
+                          <span>38</span>
+                          <span>+25</span>
+                          <span style="border-top:2px solid #000; width:100%; display:block; margin-top:5px;">63</span>
+                        </div>
+                    </div>
+                `;
+                break;
+            case 8:
+                html = `
+                    <h2>8-деңгей: Көбейту әлемі (2-ден 9-ға дейін)</h2>
+                    <p><b>Көбейту</b> — бұл бірдей сандарды қосудың қысқаша түрі.</p>
+                    <div style="font-size:20px; margin:15px 0;">
+                        2 * 2 = 2 + 2 = 4<br>
+                        3 * 2 = 3 + 3 = 6
+                    </div>
+                    <p><b>9-ға көбейту лайфхагы:</b> Бірінші саннан 1-ді азайтып, екінші санды 9-ға толықтыру!</p>
+                `;
+                break;
+            case 9:
+                html = `
+                    <h2>9-деңгей: Бөлу әлемі</h2>
+                    <p>Бөлу — бұл заттарды теңдей бөліп үлестіру!</p>
+                    <div style="font-size:20px; text-align:center; margin:20px 0;">
+                        🍓🍓🍓🍓🍓🍓 (6 жидек) / 2 тәрелке = әрқайсысына 3 жидек!
+                    </div>
+                `;
+                break;
+        }
+
+        content.innerHTML = html;
+    }
+
+    // ---------------- ТЕСТ ЖӘНЕ СҰРАҚТАРДЫ БАСТАУ ----------------
+    let activeQuestions = [];
+
+    function startLevelTest(content) {
+        currentQuestionIndex = 0;
+        score = 0;
+        generateQuestions();
+        showQuestion(content);
+    }
+
+    function generateQuestions() {
+        activeQuestions = [];
+        if (activeLevel === 1) {
+            activeQuestions = [
+                { q: "Неше асық бар? 🎯", options: ["1", "2", "3", "4"], correct: "1" },
+                { q: "Неше бауырсақ бар? 🥯🥯🥯", options: ["2", "3", "4", "5"], correct: "3" },
+                { q: "Неше кесе бар? 🍵🍵🍵🍵", options: ["3", "4", "5", "6"], correct: "4" },
+                { q: "Неше кітап бар? 📚📚📚📚📚📚", options: ["5", "6", "7", "8"], correct: "6" },
+                { q: "Неше асық бар? 🎯🎯", options: ["1", "2", "3", "4"], correct: "2" }
+            ];
+        } else if (activeLevel === 2) {
+            activeQuestions = [
+                { q: "2 + 3 = ?", options: ["4", "5", "6", "3"], correct: "5" },
+                { q: "5 - 2 = ?", options: ["2", "3", "4", "1"], correct: "3" },
+                { q: "6 + 0 = ?", options: ["0", "6", "12", "1"], correct: "6" },
+                { q: "4 - 4 = ?", options: ["4", "0", "1", "8"], correct: "0" },
+                { q: "7 - 0 = ?", options: ["7", "0", "1", "6"], correct: "7" }
+            ];
+        } else if (activeLevel === 3) {
+            activeQuestions = [
+                { q: "Сен 1-ші баспалдақтасың. 2 қадам жоғары секірсең неше болады? (1 + 2)", options: ["2", "3", "4", "5"], correct: "3" },
+                { q: "Сен 5-ші баспалдақтасың. 3 қадам жоғары секірдің. (5 + 3)", options: ["7", "8", "9", "6"], correct: "8" },
+                { q: "Сен 7-ші баспалдақтасың. 1 қадам жоғары секірдің. (7 + 1)", options: ["6", "7", "8", "9"], correct: "8" },
+                { q: "Сен 2-ші баспалдақтасың. 3 қадам жоғары секірдің. (2 + 3)", options: ["4", "5", "6", "7"], correct: "5" },
+                { q: "Сен 4-ші баспалдақтасың. 2 қадам жоғары секірдің. (4 + 2)", options: ["5", "6", "7", "8"], correct: "6" }
+            ];
+        } else if (activeLevel === 4) {
+            activeQuestions = [
+                { q: "5 + 9 = [ ] (Тармақтар: 5 және 4). Бос торкөзге қай сан келеді?", options: ["12", "13", "14", "15"], correct: "14" },
+                { q: "8 + 5 = 13 (Тармақтар: [ ] және 3). Бос торкөзге қай сан келеді?", options: ["1", "2", "5", "3"], correct: "5" },
+                { q: "6 + 8 = 14 (Тармақтар: 4 and [ ]). Бос торкөзге қай сан келеді?", options: ["2", "3", "4", "5"], correct: "4" },
+                { q: "7 + 4 = 11 (Тармақтар: 3 and [ ]). Бос торкөзге қай сан келеді?", options: ["1", "2", "3", "4"], correct: "1" },
+                { q: "7 + 7 = ?", options: ["13", "14", "15", "16"], correct: "14" }
+            ];
+        } else if (activeLevel === 5) {
+            activeQuestions = [
+                { q: "1 ондық және 2 бірлік қандай санды құрайды? (10 + 2)", options: ["12", "21", "10", "3"], correct: "12" },
+                { q: "2 ондық және 4 бірлік қандай санды құрайды? (20 + 4)", options: ["20", "24", "42", "6"], correct: "24" },
+                { q: "30 + 7 = ?", options: ["37", "73", "30", "10"], correct: "37" },
+                { q: "50 + 1 = ?", options: ["15", "51", "50", "6"], correct: "51" },
+                { q: "80 + 9 = ?", options: ["89", "98", "80", "17"], correct: "89" }
+            ];
+        } else if (activeLevel === 6) {
+            activeQuestions = [
+                { q: "10 + 20 = ?", options: ["20", "30", "40", "50"], correct: "30" },
+                { q: "30 + 40 = ?", options: ["60", "70", "80", "90"], correct: "70" },
+                { q: "50 + 30 = ?", options: ["60", "70", "80", "90"], correct: "80" },
+                { q: "20 + 60 = ?", options: ["70", "80", "90", "100"], correct: "80" },
+                { q: "40 + 40 = ?", options: ["60", "70", "80", "90"], correct: "80" }
+            ];
+        } else if (activeLevel === 7) {
+            activeQuestions = [
+                { q: "27 + 15 = ?", options: ["42", "32", "38", "45"], correct: "42" },
+                { q: "38 + 24 = ?", options: ["52", "62", "58", "64"], correct: "62" },
+                { q: "45 + 28 = ?", options: ["63", "73", "68", "75"], correct: "73" },
+                { q: "19 + 16 = ?", options: ["35", "25", "36", "38"], correct: "35" },
+                { q: "56 + 27 = ?", options: ["73", "83", "78", "85"], correct: "83" }
+            ];
+        } else if (activeLevel === 8) {
+            activeQuestions = [
+                { q: "2 * 2 = ?", options: ["2", "4", "6", "8"], correct: "4" },
+                { q: "3 * 3 = ?", options: ["6", "8", "9", "12"], correct: "9" },
+                { q: "5 * 4 = ?", options: ["15", "20", "25", "30"], correct: "20" },
+                { q: "6 * 6 = ?", options: ["30", "36", "42", "48"], correct: "36" },
+                { q: "9 * 7 = ?", options: ["54", "63", "72", "81"], correct: "63" }
+            ];
+        } else if (activeLevel === 9) {
+            activeQuestions = [
+                { q: "[ ] ÷ 2 = 8. Бос торкөзге қай сан келеді?", options: ["10", "14", "16", "18"], correct: "16" },
+                { q: "[ ] * 3 = 27. Бос торкөзге қай сан келеді?", options: ["7", "8", "9", "10"], correct: "9" },
+                { q: "20 ÷ [ ] = 5. Бос торкөзге қай сан келеді?", options: ["3", "4", "5", "6"], correct: "4" },
+                { q: "18 ÷ 3 = ?", options: ["5", "6", "7", "8"], correct: "6" },
+                { q: "32 ÷ 4 = ?", options: ["6", "7", "8", "9"], correct: "8" }
+            ];
+        }
+    }
+
+    function showQuestion(content) {
+        const qData = activeQuestions[currentQuestionIndex];
+        const progressPercent = ((currentQuestionIndex) / activeQuestions.length) * 100;
+        document.getElementById('progress-bar').style.width = `${progressPercent}%`;
+
+        let html = `
+            <div style="margin-bottom: 20px;">
+                <span style="background:var(--primary); color:white; padding:5px 12px; border-radius:10px; font-weight:bold;">
+                    Сұрақ ${currentQuestionIndex + 1} / ${activeQuestions.length}
+                </span>
+            </div>
+            <h2 style="margin-bottom:20px;">${qData.q}</h2>
+            <div class="options-grid">
+        `;
+
+        qData.options.forEach(option => {
+            html += `<button class="option-btn" onclick="checkAnswer(this, '${option}')">${option}</button>`;
+        });
+
+        html += `</div>`;
+        content.innerHTML = html;
+        updateMascot("Мұқият ойланып, дұрыс жауапты таңда!");
+    }
+
+    function checkAnswer(btn, selected) {
+        const qData = activeQuestions[currentQuestionIndex];
+        const buttons = document.querySelectorAll('.option-btn');
+        
+        // Басқа батырмаларды бастырмау
+        buttons.forEach(b => b.disabled = true);
+
+        if (selected === qData.correct) {
+            btn.classList.add('correct');
+            score++;
+            updateMascot(mascotPhrases.correct, true);
+        } else {
+            btn.classList.add('wrong');
+            updateMascot(mascotPhrases.wrong, false);
+            // Дұрыс жауапты көрсету
+            buttons.forEach(b => {
+                if (b.innerText === qData.correct) {
+                    b.classList.add('correct');
+                }
+            });
+        }
+
+        setTimeout(() => {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < activeQuestions.length) {
+                showQuestion(document.getElementById('level-content'));
+            } else {
+                finishLevel();
+            }
+        }, 1500);
+    }
+
+    function finishLevel() {
+        document.getElementById('progress-bar').style.width = '100%';
+        const content = document.getElementById('level-content');
+        
+        content.innerHTML = `
+            <h2>Деңгей аяқталды! 🎉</h2>
+            <div style="font-size:24px; margin:20px 0; font-weight:bold;">
+                Сенің нәтижең: ${score} / ${activeQuestions.length} дұрыс жауап!
+            </div>
+            <p>Жарайсың! Математикалық саяхатыңды ары қарай жалғастыр!</p>
+        `;
+
+        if (score >= 3) { // Кем дегенде 3 сұраққа дұрыс жауап берсе
+            if (activeLevel === currentUnlockedLevel && currentUnlockedLevel < levels.length) {
+                currentUnlockedLevel++;
+            }
+            updateMascot(mascotPhrases.complete, true);
+        } else {
+            updateMascot("Жақсы талпыныс! Картаға оралып, осы деңгейді қайтадан оқып көр!", false);
+        }
+
+        document.getElementById('btn-action').style.display = 'none';
+    }
+
+    // Бастапқы іске қосу
+    window.onload = () => {
+        renderMap();
+    };
+</script>
+
+</body>
+</html>
